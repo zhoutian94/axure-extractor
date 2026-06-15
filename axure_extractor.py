@@ -312,9 +312,10 @@ COLUMNS = [
     {"header": "功能模块", "width": 45},
     {"header": "所属页面", "width": 20},
     {"header": "层级", "width": 10},
-    {"header": "负责人", "width": 12},
-    {"header": "前端工时(h)", "width": 14},
-    {"header": "后端工时(h)", "width": 14},
+    {"header": "前端开发", "width": 12},
+    {"header": "后端开发", "width": 12},
+    {"header": "前端工时(d)", "width": 14},
+    {"header": "后端工时(d)", "width": 14},
     {"header": "前端进度", "width": 12},
     {"header": "后端进度", "width": 12},
     {"header": "备注", "width": 30},
@@ -384,8 +385,8 @@ def generate_excel(
         ws.cell(row=row, column=4).font = CONTENT_FONT
         ws.cell(row=row, column=4).alignment = Alignment(horizontal="center", vertical="center")
 
-        # 预留空列：负责人、前端工时、后端工时、前端进度、后端进度、备注
-        for col in range(5, 11):
+        # 预留空列：前端开发、后端开发、前端工时、后端工时、前端进度、后端进度、备注
+        for col in range(5, 12):
             cell = ws.cell(row=row, column=col, value="")
             cell.border = THIN_BORDER
             cell.font = CONTENT_FONT
