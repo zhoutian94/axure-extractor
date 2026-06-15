@@ -287,12 +287,11 @@ def flatten_sitemap(sitemap_data: dict, max_depth: int = 2) -> list[SitemapNode]
 HEADER_FILL = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
 HEADER_FONT = Font(name="微软雅黑", size=11, bold=True, color="FFFFFF")
 CONTENT_FONT = Font(name="微软雅黑", size=10)
-LINK_FONT = Font(name="微软雅黑", size=10, color="0563C1", underline="single")
 LEVEL_FONTS = [
-    Font(name="微软雅黑", size=11, bold=True),        # Level 0: 一级模块
-    Font(name="微软雅黑", size=10, bold=True),         # Level 1: 二级模块
-    Font(name="微软雅黑", size=10),                    # Level 2: 三级模块
-    Font(name="微软雅黑", size=10, italic=True),       # Level 3+
+    Font(name="微软雅黑", size=11, bold=True, color="0563C1", underline="single"),   # Level 0: 一级模块（带超链接样式）
+    Font(name="微软雅黑", size=10, bold=True, color="0563C1", underline="single"),   # Level 1: 二级模块（带超链接样式）
+    Font(name="微软雅黑", size=10, color="0563C1", underline="single"),              # Level 2: 三级模块（带超链接样式）
+    Font(name="微软雅黑", size=10, italic=True, color="0563C1", underline="single"), # Level 3+（带超链接样式）
 ]
 LEVEL_FILLS = [
     PatternFill(start_color="D6E4F0", end_color="D6E4F0", fill_type="solid"),  # Level 0
@@ -310,14 +309,15 @@ THIN_BORDER = Border(
 # Excel 列定义
 COLUMNS = [
     {"header": "序号", "width": 8},
-    {"header": "功能模块", "width": 40},
+    {"header": "功能模块", "width": 45},
     {"header": "所属页面", "width": 20},
     {"header": "层级", "width": 10},
-    {"header": "原型链接", "width": 50},
     {"header": "负责人", "width": 12},
-    {"header": "预估工时(h)", "width": 14},
-    {"header": "优先级", "width": 10},
-    {"header": "状态", "width": 10},
+    {"header": "前端工时(h)", "width": 14},
+    {"header": "后端工时(h)", "width": 14},
+    {"header": "前端进度", "width": 12},
+    {"header": "后端进度", "width": 12},
+    {"header": "备注", "width": 30},
 ]
 
 
@@ -363,9 +363,11 @@ def generate_excel(
         ws.cell(row=row, column=1).alignment = Alignment(horizontal="center", vertical="center")
         ws.cell(row=row, column=1).font = CONTENT_FONT
 
-        # 功能模块名称（带层级缩进）
+        # 功能模块名称（带层级缩进 + 超链接）
         indent = "    " * node.level  # 4 spaces per level
+        link_url = _build_page_url(base_url, node, is_local)
         cell_name = ws.cell(row=row, column=2, value=f"{indent}{node.name}")
+        cell_name.hyperlink = link_url
         cell_name.font = LEVEL_FONTS[min(node.level, len(LEVEL_FONTS) - 1)]
         cell_name.fill = LEVEL_FILLS[min(node.level, len(LEVEL_FILLS) - 1)]
         cell_name.alignment = Alignment(vertical="center", wrap_text=True)
@@ -382,16 +384,8 @@ def generate_excel(
         ws.cell(row=row, column=4).font = CONTENT_FONT
         ws.cell(row=row, column=4).alignment = Alignment(horizontal="center", vertical="center")
 
-        # 原型链接（超链接）
-        link_url = _build_page_url(base_url, node, is_local)
-        cell_link = ws.cell(row=row, column=5, value=node.name)
-        cell_link.hyperlink = link_url
-        cell_link.font = LINK_FONT
-        cell_link.alignment = Alignment(vertical="center")
-        cell_link.border = THIN_BORDER
-
-        # 预留空列：负责人、预估工时、优先级、状态
-        for col in range(6, 10):
+        # 预留空列：负责人、前端工时、后端工时、前端进度、后端进度、备注
+        for col in range(5, 11):
             cell = ws.cell(row=row, column=col, value="")
             cell.border = THIN_BORDER
             cell.font = CONTENT_FONT
